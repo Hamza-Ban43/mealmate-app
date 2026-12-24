@@ -1,0 +1,154 @@
+
+    <header class="mm-nav-wrap">
+      <nav class="mm-nav" aria-label="Main navigation">
+        <a routerLink="/" class="mm-nav__brand" (click)="closeMobileMenu()">
+          <img src="assets/images/mealmate-logo.png" alt="MealMate" width="127" height="47" />
+        </a>
+
+        <div class="mm-nav__links">
+          <a
+            routerLink="/"
+            routerLinkActive="mm-nav__link--active"
+            [routerLinkActiveOptions]="{ exact: true }"
+            class="mm-nav__link"
+          >
+            Home
+          </a>
+          <a
+            routerLink="/recipes"
+            routerLinkActive="mm-nav__link--active"
+            class="mm-nav__link"
+          >
+            Explore Recipes
+          </a>
+          @if (auth.uid() || auth.isDemo()) { <a
+            routerLink="/planner"
+            routerLinkActive="mm-nav__link--active"
+            class="mm-nav__link"
+          >
+            Meal Planner
+          </a> }
+          @if (auth.uid() || auth.isDemo()) { <a
+            routerLink="/shopping-list"
+            routerLinkActive="mm-nav__link--active"
+            class="mm-nav__link"
+          >
+            Shopping List
+          </a> }
+          @if (auth.uid() || auth.isDemo()) { <a
+            routerLink="/saved"
+            routerLinkActive="mm-nav__link--active"
+            class="mm-nav__link"
+          >
+            Saved
+          </a> }
+          <a
+            routerLink="/people"
+            routerLinkActive="mm-nav__link--active"
+            class="mm-nav__link"
+          >
+            People
+          </a>
+        </div>
+
+        <div class="mm-nav__actions">
+          @if (auth.uid() || auth.isDemo()) {
+          <a routerLink="/recipes/new" class="mm-btn mm-btn--primary mm-nav__add-btn">
+            ＋ Add Recipe
+          </a>
+          <a
+            routerLink="/notifications"
+            class="mm-nav__bell"
+            aria-label="Notifications"
+            routerLinkActive="mm-nav__bell--active"
+          >
+            <img src="assets/icons/icon-bell.svg" alt="" width="22" height="22" />
+            @if (notifications.unreadCount() > 0) {
+              <span class="mm-nav__badge" [attr.aria-label]="notifications.unreadCount() + ' unread'"></span>
+            }
+          </a>
+          <a
+            routerLink="/profile"
+            class="mm-nav__avatar"
+            aria-label="Your profile"
+          >
+            <img [src]="auth.user().avatar" [alt]="auth.user().name" width="38" height="38" />
+          </a>
+          } @else { <a routerLink="/login" class="mm-btn mm-btn--primary">Log in</a> }
+
+          <button
+            type="button"
+            class="mm-nav__menu-btn"
+            [attr.aria-expanded]="mobileOpen()"
+            aria-label="Toggle navigation menu"
+            (click)="toggleMobileMenu()"
+          >
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
+        </div>
+      </nav>
+
+      @if (mobileOpen()) {
+        <div class="mm-nav-drawer">
+          <a
+            routerLink="/"
+            routerLinkActive="mm-nav-drawer__link--active"
+            [routerLinkActiveOptions]="{ exact: true }"
+            class="mm-nav-drawer__link"
+            (click)="closeMobileMenu()"
+          >
+            Home
+          </a>
+          <a
+            routerLink="/recipes"
+            routerLinkActive="mm-nav-drawer__link--active"
+            class="mm-nav-drawer__link"
+            (click)="closeMobileMenu()"
+          >
+            Explore Recipes
+          </a>
+          @if (auth.uid() || auth.isDemo()) { <a
+            routerLink="/planner"
+            routerLinkActive="mm-nav-drawer__link--active"
+            class="mm-nav-drawer__link"
+            (click)="closeMobileMenu()"
+          >
+            Meal Planner
+          </a> }
+          @if (auth.uid() || auth.isDemo()) { <a
+            routerLink="/shopping-list"
+            routerLinkActive="mm-nav-drawer__link--active"
+            class="mm-nav-drawer__link"
+            (click)="closeMobileMenu()"
+          >
+            Shopping List
+          </a> }
+          @if (auth.uid() || auth.isDemo()) { <a
+            routerLink="/saved"
+            routerLinkActive="mm-nav-drawer__link--active"
+            class="mm-nav-drawer__link"
+            (click)="closeMobileMenu()"
+          >
+            Saved
+          </a> }
+          <a
+            routerLink="/people"
+            routerLinkActive="mm-nav-drawer__link--active"
+            class="mm-nav-drawer__link"
+            (click)="closeMobileMenu()"
+          >
+            People
+          </a>
+          @if (auth.uid() || auth.isDemo()) { <a
+            routerLink="/recipes/new"
+            class="mm-btn mm-btn--primary mm-nav-drawer__cta"
+            (click)="closeMobileMenu()"
+          >
+            ＋ Add Recipe
+          </a> }
+        </div>
+      }
+    </header>
+  

@@ -1,0 +1,32 @@
+
+      .mm-follow-btn {
+        min-width: 96px;
+        height: 42px;
+        padding-inline: 16px;
+        border-radius: 21px;
+        background-color: var(--mm-sage);
+        color: var(--mm-espresso);
+        font-family: var(--mm-font-sans);
+        font-weight: 600;
+        font-size: 13px;
+        line-height: 18px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        white-space: nowrap;
+        transition: background-color 0.15s ease, color 0.15s ease;
+
+        &:hover {
+          background-color: #d7e3d1;
+        }
+
+        &--following {
+          background-color: var(--mm-espresso);
+          color: var(--mm-surface);
+
+          &:hover {
+            background-color: var(--mm-espresso-hover);
+          }
+        }
+      }
+    

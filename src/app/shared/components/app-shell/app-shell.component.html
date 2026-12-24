@@ -1,0 +1,13 @@
+
+    <div class="mm-page">
+      <mm-navbar />
+      @if (auth.isDemo()) {
+        <div style="text-align:center;padding:8px;background:var(--mm-sage)">Demo mode · Sample data only · Changes reset on reload. <a routerLink="/profile">Manage demo profile</a></div>
+      }
+      <main class="mm-main">
+        <router-outlet />
+      </main>
+      <mm-footer />
+      <mm-modal-host />
+    </div>
+  

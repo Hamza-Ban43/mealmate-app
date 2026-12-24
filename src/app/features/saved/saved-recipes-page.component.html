@@ -1,0 +1,37 @@
+
+    <div class="mm-saved mm-container">
+      <div class="mm-saved__head">
+        <div class="mm-saved__titles">
+          <p class="mm-eyebrow">YOUR RECIPE BOX</p>
+          <h1 class="mm-page-title">Saved recipes</h1>
+          <p class="mm-lead">Keep the meals you love close at hand.</p>
+        </div>
+        <a routerLink="/recipes" class="mm-btn mm-btn--white">Explore recipes →</a>
+      </div>
+
+      <p class="mm-saved__eyebrow">YOUR FAVORITES</p>
+
+      @if (recipeService.savedRecipes().length === 0) {
+        <div class="mm-saved__empty">
+          <p class="mm-lead">No saved recipes yet. Browse our collection to save your favorites.</p>
+          <a routerLink="/recipes" class="mm-btn mm-btn--primary">Explore recipes →</a>
+        </div>
+      } @else {
+        <div class="mm-saved__grid">
+          @for (recipe of recipeService.savedRecipes(); track recipe.id) {
+            <mm-recipe-card
+              [recipe]="recipe"
+              variant="compact"
+              [showDifficulty]="true"
+              (cardClicked)="onRecipeClick($event)"
+            />
+          }
+        </div>
+      }
+
+      <div class="mm-saved__shortcut">
+        <span>Found something for next week?</span>
+        <a routerLink="/planner" class="mm-btn mm-btn--sage">Open Meal Planner →</a>
+      </div>
+    </div>
+  

@@ -1,0 +1,92 @@
+
+    <div class="mm-shop mm-container">
+      <div class="mm-shop__head">
+        <div class="mm-shop__titles">
+          <p class="mm-eyebrow">FROM PLAN TO PANTRY</p>
+          <h1 class="mm-page-title">Shopping list</h1>
+          <p class="mm-lead">Ingredients from the {{ planner.days[0].date | date: 'MMM d' }} – {{ planner.days[6].date | date: 'MMM d' }} meal plan, grouped by aisle.</p>
+        </div>
+
+        <div class="mm-shop__head-actions">
+          @if (planner.lastAddedCustomBanner()) {
+            <span class="mm-btn mm-btn--sage mm-shop__added-pill">
+              {{ planner.lastAddedCustomBanner() }}
+            </span>
+          }
+          <button
+            type="button"
+            class="mm-btn mm-btn--primary"
+            (click)="modal.open({ type: 'add-custom-item' })"
+          >
+            ＋ Add custom item
+          </button>
+        </div>
+      </div>
+
+      <div class="mm-shop__workspace">
+        
+        <div class="mm-shop__aisles">
+          @for (group of planner.groupedShoppingItems(); track group.aisle) {
+            <section class="mm-shop__aisle-card">
+              <h2 class="mm-shop__aisle-title">{{ group.aisle }}</h2>
+              @for (item of group.items; track item.id) {
+                <div class="mm-shop__divider"></div>
+                <div
+                  class="mm-shop__item-row"
+                  [class.mm-shop__item-row--checked]="item.checked"
+                >
+                  <div class="mm-shop__item-left">
+                    <mm-shopping-checkbox
+                      [checked]="item.checked"
+                      [label]="item.name"
+                      (toggled)="planner.toggleItemChecked(item.id)"
+                    />
+                    <span
+                      class="mm-shop__item-name"
+                      (click)="planner.toggleItemChecked(item.id)"
+                    >
+                      {{ item.name }}
+                    </span>
+                  </div>
+                  <div class="mm-shop__item-right">
+                    <span class="mm-shop__item-qty">{{ item.quantity }}</span>
+                    <button
+                      type="button"
+                      class="mm-shop__remove"
+                      [attr.aria-label]="'Remove ' + item.name"
+                      (click)="planner.removeItem(item)"
+                    >
+                      ×
+                    </button>
+                  </div>
+                </div>
+              }
+            </section>
+          } @empty {
+            <section class="mm-shop__aisle-card">
+              <p class="mm-shop__summary-desc">
+                Your list is empty. Plan a meal or add a custom item.
+              </p>
+            </section>
+          }
+        </div>
+
+        
+        <aside class="mm-shop__summary-card">
+          <h2 class="mm-shop__summary-title">Weekly groceries</h2>
+          <p class="mm-eyebrow">PLAN · {{ planner.days[0].date | date: 'MMM d' }} – {{ planner.days[6].date | date: 'MMM d' }}</p>
+          <p class="mm-shop__summary-desc">
+            Check off an item as you shop. Custom items stay separate from your planned recipes.
+          </p>
+          @if (planner.removedCount() > 0) {
+            <button type="button" class="mm-btn mm-btn--white" (click)="planner.restoreRemovedItems()">
+              Restore removed ({{ planner.removedCount() }})
+            </button>
+          }
+          <a routerLink="/planner" class="mm-btn mm-btn--white">
+            Back to Meal Planner →
+          </a>
+        </aside>
+      </div>
+    </div>
+  

@@ -1,0 +1,169 @@
+
+    <div class="mm-home">
+      
+      <section class="mm-hero">
+        <div class="mm-hero__inner mm-container">
+          <div class="mm-hero__copy">
+            <span class="mm-hero__badge">✦ &nbsp; THE GOOD FOOD CLUB</span>
+            <h1 class="mm-hero__title">
+              Discover recipes.<br />
+              Plan better.<br />
+              <span class="mm-hero__title-accent">Eat happier.</span>
+            </h1>
+            <p class="mm-hero__subtitle">
+              Find something delicious, make a plan, and turn everyday meals into something to look forward to.
+            </p>
+
+            <form class="mm-hero__search" (ngSubmit)="submitSearch()">
+              <label for="home-search-input" class="mm-hero__search-field">
+                <img src="assets/icons/icon-search.svg" alt="" width="22" height="22" />
+                <input
+                  id="home-search-input"
+                  type="text"
+                  [(ngModel)]="searchQuery"
+                  name="searchQuery"
+                  placeholder="Search recipes or ingredients"
+                />
+              </label>
+              <button type="submit" class="mm-btn mm-btn--primary mm-hero__search-btn">
+                Search
+              </button>
+            </form>
+          </div>
+
+          <div class="mm-hero__artwork">
+            <a routerLink="/recipes/harvest-crunch-bowl" class="mm-hero__photo-link">
+              <img
+                src="assets/images/recipe-harvest-bowl.png"
+                alt="Harvest crunch bowl"
+                class="mm-hero__photo"
+              />
+            </a>
+            <a routerLink="/recipes/harvest-crunch-bowl" class="mm-hero__floating-badge">
+              <span class="mm-hero__rating">★ &nbsp;4.9</span>
+              <span class="mm-hero__dish">Harvest crunch bowl &nbsp;→</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      
+      <section class="mm-section mm-container">
+        <div class="mm-section__head">
+          <div class="mm-section__titles">
+            <p class="mm-eyebrow">FIND YOUR FLAVOR</p>
+            <h2 class="mm-section-title">Explore categories</h2>
+          </div>
+        </div>
+        <div class="mm-cat-grid">
+          @for (cat of categories; track cat.name) {
+            <button
+              type="button"
+              class="mm-cat-tile"
+              (click)="openCategory(cat.name)"
+            >
+              <img [src]="cat.image" [alt]="cat.name" width="75" height="75" />
+              <span>{{ cat.name }}</span>
+            </button>
+          }
+        </div>
+      </section>
+
+      
+      <section class="mm-section mm-container">
+        <div class="mm-section__head">
+          <div class="mm-section__titles">
+            <p class="mm-eyebrow">THE WEEKLY EDIT</p>
+            <h2 class="mm-section-title">Featured recipes</h2>
+          </div>
+          <a routerLink="/recipes" class="mm-btn mm-btn--white">Browse all recipes →</a>
+        </div>
+        <div class="mm-cards-grid">
+          @for (recipe of recipeService.featuredRecipes(); track recipe.id) {
+            <mm-recipe-card
+              [recipe]="recipe"
+              variant="featured"
+              (cardClicked)="onRecipeClick($event)"
+            />
+          }
+        </div>
+      </section>
+
+      
+      <section class="mm-section mm-container">
+        <div class="mm-section__head">
+          <div class="mm-section__titles">
+            <p class="mm-eyebrow">COMMUNITY FAVORITES</p>
+            <h2 class="mm-section-title">Popular right now</h2>
+          </div>
+          <a routerLink="/recipes" class="mm-btn mm-btn--white">Browse all recipes →</a>
+        </div>
+        <div class="mm-cards-grid">
+          @for (recipe of recipeService.popularRecipes(); track recipe.id) {
+            <mm-recipe-card
+              [recipe]="recipe"
+              variant="featured"
+              (cardClicked)="onRecipeClick($event)"
+            />
+          }
+        </div>
+      </section>
+
+      
+      <section class="mm-promo-section mm-container">
+        <div class="mm-promo">
+          <div class="mm-promo__copy">
+            <p class="mm-eyebrow">MAKE A LITTLE PLAN</p>
+            <h2 class="mm-promo__title">A calmer week starts here.</h2>
+            <p class="mm-promo__subtitle">
+              Pick your meals, then take one organized list to the store.
+            </p>
+            <a routerLink="/planner" class="mm-btn mm-btn--dark mm-promo__cta">
+              Open Meal Planner →
+            </a>
+          </div>
+
+          <div class="mm-promo__days">
+            <a routerLink="/planner" class="mm-promo-day">
+              <span class="mm-promo-day__label">MONDAY</span>
+              <img src="assets/images/recipe-harvest-bowl.png" alt="Harvest bowl" />
+              <span class="mm-promo-day__name">Harvest bowl</span>
+            </a>
+            <a routerLink="/planner" class="mm-promo-day">
+              <span class="mm-promo-day__label">TUESDAY</span>
+              <img src="assets/images/recipe-pesto-pasta.png" alt="Pesto pasta" />
+              <span class="mm-promo-day__name">Pesto pasta</span>
+            </a>
+            <a routerLink="/planner" class="mm-promo-day">
+              <span class="mm-promo-day__label">WEDNESDAY</span>
+              <img src="assets/images/recipe-salmon.png" alt="Salmon dinner" />
+              <span class="mm-promo-day__name">Salmon dinner</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      
+      <section class="mm-section mm-section--last mm-container">
+        <div class="mm-section__head">
+          <div class="mm-section__titles">
+            <p class="mm-eyebrow">AROUND THE TABLE</p>
+            <h2 class="mm-section-title">From the community</h2>
+          </div>
+          <a routerLink="/profile" class="mm-btn mm-btn--white">Your profile →</a>
+        </div>
+        <div class="mm-community-grid">
+          @for (post of communityPosts; track post.id) {
+            <a [routerLink]="['/recipes', post.recipeId]" fragment="reviews" class="mm-post-card">
+              <div class="mm-post-card__author">
+                <img [src]="post.authorAvatar" [alt]="post.authorName" width="34" height="34" />
+                <span>{{ post.authorName }}</span>
+              </div>
+              <p class="mm-post-card__quote">{{ post.quote }}</p>
+              <span class="mm-post-card__link">View recipe discussion →</span>
+            </a>
+          }
+        </div>
+      </section>
+    </div>
+  

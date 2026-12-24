@@ -1,0 +1,114 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isMe(userId) {
+      return signedIn() && request.auth.uid == userId;
+    }
+
+    // Private user data: only the owner
+    match /users/{userId} {
+      allow read, write: if isMe(userId);
+
+      match /saved/{id} {
+        allow read, write: if isMe(userId);
+      }
+      match /liked/{id} {
+        allow read, write: if isMe(userId);
+      }
+      match /following/{id} {
+        allow read, write: if isMe(userId);
+        // صاحب الحساب يقدر يشيل follower
+        allow delete: if isMe(id);
+      }
+      match /data/{id} {
+        allow read, write: if isMe(userId);
+      }
+
+      match /notifications/{notificationId} {
+        allow read, delete: if isMe(userId);
+        // The owner can only mark it as read
+        allow update: if isMe(userId)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['unread']);
+        // Another user can create one, signed with their own uid
+        allow create: if signedIn()
+          && request.resource.data.actorId == request.auth.uid
+          && request.resource.data.keys().hasOnly(
+               ['actorId', 'avatar', 'createdAt', 'unread', 'message', 'tag',
+                'targetRoute', 'previewRecipeId'])
+          && request.resource.data.message is string
+          && request.resource.data.message.size() <= 300
+          && request.resource.data.targetRoute is string
+          && request.resource.data.targetRoute.matches('/.*')
+          && request.resource.data.createdAt is number
+          && request.resource.data.unread == true;
+      }
+    }
+
+    // Public profile used by people search (no email)
+    match /profiles/{userId} {
+      allow read: if true;
+      allow delete: if isMe(userId);
+      allow create, update: if isMe(userId)
+        && request.resource.data.keys().hasOnly(['name', 'handle', 'role', 'bio', 'avatar'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 100;
+    }
+
+    // Recipes: everyone reads, only the author changes
+    match /recipes/{recipeId} {
+      allow read: if true;
+      allow create: if signedIn() && request.resource.data.authorId == request.auth.uid;
+      allow update: if signedIn()
+        && resource.data.authorId == request.auth.uid
+        && request.resource.data.authorId == request.auth.uid;
+      allow delete: if signedIn() && resource.data.authorId == request.auth.uid;
+
+      // One rating per user
+      match /ratings/{userId} {
+        allow create, update: if isMe(userId)
+          && request.resource.data.userId == userId
+          && request.resource.data.recipeId == recipeId
+          && request.resource.data.rating is int
+          && request.resource.data.rating >= 1
+          && request.resource.data.rating <= 5;
+        allow delete: if isMe(userId);
+      }
+
+      match /comments/{commentId} {
+        allow create: if signedIn()
+          && request.resource.data.userId == request.auth.uid
+          && request.resource.data.recipeId == recipeId
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 1000;
+        allow update: if signedIn()
+          && resource.data.userId == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text'])
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 1000;
+        allow delete: if signedIn() && resource.data.userId == request.auth.uid;
+      }
+    }
+
+    // Needed to read all ratings and comments with one query
+    match /{path=**}/ratings/{id} {
+      allow read: if true;
+    }
+    match /{path=**}/comments/{id} {
+      allow read: if true;
+    }
+
+    match /authors/{authorId}/followers/{followerId} {
+      allow read: if true;
+      allow create: if isMe(followerId) && authorId != followerId;
+      allow delete: if isMe(followerId) || isMe(authorId);
+    }
+  }
+}

@@ -1,0 +1,215 @@
+
+    @if (recipe(); as r) {
+      <div class="mm-detail mm-container">
+        
+        <nav class="mm-detail__breadcrumb" aria-label="Breadcrumb">
+          <a routerLink="/recipes">Explore recipes</a>
+          <span>/</span>
+          <a routerLink="/recipes" [queryParams]="{ category: r.category }">{{ r.category }}</a>
+          <span>/</span>
+          <span>{{ r.title }}</span>
+        </nav>
+
+        
+        <section class="mm-detail__overview">
+          <div class="mm-detail__media">
+            <img [src]="r.image" [alt]="r.image.includes('/cat-') ? r.category + ' category photo (illustrative)' : r.title" />
+            @if (r.image.includes('/cat-')) { <small>Illustrative category photo</small> }
+            @else if (r.image.startsWith('assets/images/recipe-') && r.image.endsWith('.jpg')) { <small>AI-generated dish illustration</small> }
+          </div>
+
+          <div class="mm-detail__intro-card">
+            <p class="mm-eyebrow">{{ r.eyebrow }}</p>
+            <h1 class="mm-detail__title">{{ r.title }}</h1>
+            <p class="mm-detail__desc">{{ r.description }}</p>
+
+            <div class="mm-detail__author-row">
+              <img [src]="r.authorAvatar" [alt]="r.authorName" class="mm-detail__author-avatar" />
+              <span class="mm-detail__author-name">{{ r.authorName }}</span>
+              @if (!r.ownedByUser) {
+                <mm-author-follow-button
+                  [following]="!!r.authorFollowed"
+                  (toggled)="auth.requireLogin() && recipeService.toggleFollowAuthor(r.id)"
+                />
+              }
+              <a [routerLink]="[]" fragment="reviews" class="mm-detail__rating-link" (click)="scrollToReviews()">
+                ★ {{ r.rating | number: '1.1-1' }} ({{ r.reviewCount }} reviews)
+              </a>
+            </div>
+
+            <div class="mm-detail__facts">
+              <div class="mm-detail__fact">
+                <span class="mm-detail__fact-label">PREP</span>
+                <span class="mm-detail__fact-val">{{ r.prepTime }}</span>
+              </div>
+              <div class="mm-detail__fact">
+                <span class="mm-detail__fact-label">COOK</span>
+                <span class="mm-detail__fact-val">{{ r.cookTime }}</span>
+              </div>
+              <div class="mm-detail__fact">
+                <span class="mm-detail__fact-label">DIFFICULTY</span>
+                <span class="mm-detail__fact-val">{{ r.difficulty }}</span>
+              </div>
+              <div class="mm-detail__fact">
+                <span class="mm-detail__fact-label">SERVINGS</span>
+                <span class="mm-detail__fact-val">{{ r.servings }}</span>
+              </div>
+            </div>
+
+            <div class="mm-detail__actions">
+              <mat-form-field appearance="outline" subscriptSizing="dynamic"><mat-label>Day</mat-label><mat-select #day value="mon">@for (d of planner.days; track d.key) { <mat-option [value]="d.key">{{ d.fullName }}</mat-option> }</mat-select></mat-form-field>
+              <mat-form-field appearance="outline" subscriptSizing="dynamic"><mat-label>Meal</mat-label><mat-select #meal value="Dinner">@for (t of meals; track t) { <mat-option [value]="t">{{ t }}</mat-option> }</mat-select></mat-form-field>
+              <button type="button" class="mm-btn mm-btn--primary" (click)="auth.requireLogin() && addToPlan(r.id, day.value, meal.value)">
+                ＋ Add to planner
+              </button>
+              <button
+                type="button"
+                class="mm-btn"
+                [class.mm-btn--sand]="!r.saved"
+                [class.mm-btn--sage]="r.saved"
+                (click)="auth.requireLogin() && recipeService.toggleSave(r.id)"
+              >
+                {{ r.saved ? '✓ Saved' : 'Save recipe' }}
+              </button>
+              <mm-recipe-like-button
+                [liked]="!!r.liked"
+                (toggled)="auth.requireLogin() && recipeService.toggleLike(r.id)"
+              />
+            </div>
+
+            @if (plannerFeedback()) {
+              <p class="mm-detail__toast">{{ plannerFeedback() }}</p>
+            }
+          </div>
+        </section>
+
+        
+        <section class="mm-detail__method">
+          <div class="mm-detail__ingredients-card">
+            <h2 class="mm-detail__subhead">Ingredients</h2>
+            <p class="mm-eyebrow">FOR {{ r.servings }} SERVINGS</p>
+
+            <div class="mm-detail__ing-list">
+              @for (ing of r.ingredients; track ing.name) {
+                <div class="mm-detail__ing-divider"></div>
+                <div class="mm-detail__ing-row">
+                  <span class="mm-detail__ing-name">{{ ing.name }}</span>
+                  <span class="mm-detail__ing-qty">{{ ing.quantity }}</span>
+                </div>
+              }
+            </div>
+          </div>
+
+          <div class="mm-detail__steps-card">
+            <h2 class="mm-detail__method-title">How to make it</h2>
+            <div class="mm-detail__steps">
+              @for (step of r.steps; track $index) {
+                <div class="mm-detail__step">
+                  <span class="mm-detail__step-num">
+                    {{ $index + 1 < 10 ? '0' + ($index + 1) : $index + 1 }}
+                  </span>
+                  <div class="mm-detail__step-copy">
+                    <h3>{{ step.title }}</h3>
+                    <p>{{ step.description }}</p>
+                  </div>
+                </div>
+              }
+            </div>
+
+            <div class="mm-detail__nutrition">
+              <div class="mm-detail__nut-cell">
+                <span>NUTRITION</span>
+                <strong>Per serving{{ r.nutrition.energy.startsWith('~') ? ' (estimate)' : '' }}</strong>
+              </div>
+              <div class="mm-detail__nut-cell">
+                <span>ENERGY</span>
+                <strong>{{ r.nutrition.energy }}</strong>
+              </div>
+              <div class="mm-detail__nut-cell">
+                <span>PROTEIN</span>
+                <strong>{{ r.nutrition.protein }}</strong>
+              </div>
+              <div class="mm-detail__nut-cell">
+                <span>CARBS</span>
+                <strong>{{ r.nutrition.carbs }}</strong>
+              </div>
+              <div class="mm-detail__nut-cell">
+                <span>FAT</span>
+                <strong>{{ r.nutrition.fat }}</strong>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        
+        <section id="reviews" class="mm-detail__reviews">
+          <div class="mm-detail__reviews-head">
+            <div>
+              <p class="mm-eyebrow">FROM HOME COOKS</p>
+              <h2 class="mm-detail__reviews-title">Reviews &amp; comments</h2>
+            </div>
+            <div class="mm-detail__reviews-actions">
+              <button
+                type="button"
+                class="mm-btn mm-btn--white"
+                (click)="auth.requireLogin() && modal.open({ type: 'write-comment', recipeId: r.id, recipeTitle: r.title })"
+              >
+                Write a comment
+              </button>
+              <button
+                type="button"
+                class="mm-btn mm-btn--primary"
+                (click)="auth.requireLogin() && modal.open({ type: 'rate-recipe', recipeId: r.id, recipeTitle: r.title })"
+              >
+                Rate recipe
+              </button>
+            </div>
+          </div>
+
+          @if (r.reviews.length === 0) {
+            <div class="mm-detail__review-card">
+              <p class="mm-lead">Be the first home cook to share a tip or review for {{ r.title }}.</p>
+            </div>
+          } @else {
+            <div class="mm-detail__review-list">
+              @for (rev of r.reviews; track rev.id) {
+                <article class="mm-detail__review-card">
+                  <img [src]="rev.authorAvatar" [alt]="rev.authorName" class="mm-detail__review-avatar" />
+                  <div class="mm-detail__review-body">
+                    <p class="mm-detail__review-author">
+                      {{ rev.authorName }} &nbsp;&nbsp; <span [attr.aria-label]="rev.rating ? 'Rated ' + rev.rating + ' out of 5' : null">{{ '★'.repeat(rev.rating) }}</span>
+                    </p>
+                    @if (rev.postedAt) { <small>{{ rev.postedAt | date: 'mediumDate' }}</small> }
+                    @if (editingId() === rev.id) {
+                      <textarea class="mm-textarea" rows="2" maxlength="1000" aria-label="Edit comment" [formControl]="draft"></textarea>
+                      <button mat-flat-button type="button" [disabled]="!draft.value.trim()" (click)="saveComment(r.id, rev.id)">Save</button>
+                      <button mat-button type="button" (click)="editingId.set('')">Cancel</button>
+                    } @else { <p class="mm-detail__review-text">{{ rev.comment }}</p> }
+                    @if (rev.mine) {
+                      <div class="mm-detail__review-mine">
+                        <button type="button" (click)="editComment(rev.id, rev.comment)">
+                          Edit
+                        </button>
+                        <button type="button" (click)="deleteComment(r.id, rev.id)">Delete</button>
+                      </div>
+                    }
+                  </div>
+                </article>
+              }
+            </div>
+          }
+        </section>
+      </div>
+    } @else if (recipeService.isLoading()) {
+      <div class="mm-detail mm-container">
+        <p class="mm-lead">Loading recipe…</p>
+      </div>
+    } @else {
+      <div class="mm-detail mm-container">
+        <div class="mm-detail__intro-card">
+          <h1 class="mm-detail__subhead">Recipe not found</h1>
+          <a routerLink="/recipes" class="mm-btn mm-btn--primary">Browse recipes →</a>
+        </div>
+      </div>
+    }
+  

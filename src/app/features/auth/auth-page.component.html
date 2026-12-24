@@ -1,0 +1,148 @@
+
+    <div class="mm-auth">
+      <section class="mm-auth__editorial">
+        <img
+          src="assets/images/auth-table.png"
+          alt="Fresh salad bowl on wooden table"
+          class="mm-auth__bg"
+        />
+        <div class="mm-auth__gradient" aria-hidden="true"></div>
+
+        <a routerLink="/" class="mm-auth__brand-pill">
+          <img src="assets/images/mealmate-logo.png" alt="MealMate" width="128" height="47" />
+        </a>
+
+        <div class="mm-auth__hero-copy">
+          <p class="mm-auth__kicker">THE MEALMATE KITCHEN</p>
+          <h2 class="mm-auth__headline">
+            Good food.<br />
+            Better together.
+          </h2>
+          <p class="mm-auth__subcopy">A little inspiration makes every meal count.</p>
+        </div>
+      </section>
+
+      <section class="mm-auth__form-col">
+        <form class="mm-auth__form" [formGroup]="form" (ngSubmit)="onSubmit()">
+          <p class="mm-eyebrow">
+            {{ isRegister() ? 'JOIN THE KITCHEN' : 'YOUR KITCHEN AWAITS' }}
+          </p>
+
+          <h1 class="mm-auth__title">
+            {{ isRegister() ? 'Create your account' : 'Welcome back' }}
+          </h1>
+
+          <p class="mm-auth__desc">
+            {{
+              isRegister()
+                ? 'Save your favorites, plan your week, and share what’s cooking.'
+                : 'Log in to pick up right where you left off.'
+            }}
+          </p>
+
+          @if (isRegister()) {
+            <div class="mm-auth__field">
+              <label for="auth-name" class="mm-auth__label">Full name</label>
+              <input
+                id="auth-name"
+                type="text"
+                formControlName="fullName"
+                class="mm-input mm-input--white"
+                placeholder="Maya Chen"
+            />
+            @if (form.controls.fullName.touched && form.controls.fullName.invalid) { <small class="mm-auth__error">Full name is required.</small> }
+            </div>
+          }
+
+          <div class="mm-auth__field">
+            <label for="auth-email" class="mm-auth__label">Email address</label>
+            <input
+              id="auth-email"
+              type="email"
+              formControlName="email"
+              class="mm-input mm-input--white"
+              placeholder="maya@example.com"
+            />
+            @if (form.controls.email.touched && form.controls.email.invalid) { <small class="mm-auth__error">Enter a valid email.</small> }
+          </div>
+
+          <div class="mm-auth__field">
+            <label for="auth-password" class="mm-auth__label">Password</label>
+            <div class="mm-auth__password-wrap">
+              <input
+                id="auth-password"
+                [type]="showPassword() ? 'text' : 'password'"
+                formControlName="password"
+                class="mm-input mm-input--white"
+                placeholder="••••••••••"
+                [attr.aria-describedby]="isRegister() ? 'password-rules' : null"
+              />
+              <button
+                type="button"
+                class="mm-auth__password-toggle"
+                [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+                [attr.aria-pressed]="showPassword()"
+                (click)="togglePasswordVisibility()"
+              >
+                {{ showPassword() ? 'Hide' : 'Show' }}
+              </button>
+            </div>
+            @if (isRegister()) {
+              <ul id="password-rules" class="mm-auth__password-rules">
+                <li [class.mm-auth__password-rule--met]="passwordHasMinLength()">
+                  At least 6 characters
+                </li>
+                <li [class.mm-auth__password-rule--met]="passwordHasUppercase()">
+                  One uppercase letter
+                </li>
+                <li [class.mm-auth__password-rule--met]="passwordHasNumber()">
+                  One number
+                </li>
+              </ul>
+            }
+            @if (form.controls.password.touched && form.controls.password.invalid) {
+              <small class="mm-auth__error">
+                {{ isRegister() ? 'Complete the password requirements.' : 'At least 6 characters.' }}
+              </small>
+            }
+          </div>
+
+          @if (errorMessage()) {
+            <p class="mm-auth__error" role="alert">{{ errorMessage() }}</p>
+          }
+
+          @if (isSubmitting()) {
+            <p class="mm-auth__status" role="status" aria-live="polite">
+              {{ isRegister() ? 'Creating account…' : 'Logging in…' }}
+            </p>
+          }
+
+          <button
+            type="submit"
+            class="mm-btn mm-btn--primary mm-auth__submit"
+            [disabled]="isSubmitting()"
+            [attr.aria-busy]="isSubmitting()"
+          >
+            @if (isSubmitting()) {
+              <span class="mm-spinner" aria-hidden="true"></span>
+            }
+            {{ isSubmitting() ? isRegister() ? 'Creating account…' : 'Logging in…' : isRegister() ? 'Create account →' : 'Log in →' }}
+          </button>
+
+          <div class="mm-auth__alt">
+            <span>
+              {{ isRegister() ? 'Already have an account?' : 'New to MealMate?' }}
+            </span>
+
+            <a [routerLink]="isRegister() ? '/login' : '/register'" class="mm-auth__alt-link">
+              {{ isRegister() ? 'Log in' : 'Create an account' }}
+            </a>
+          </div>
+
+          <button type="button" class="mm-auth__guest" (click)="exploreAsGuest()">
+            Explore recipes as a guest →
+          </button>
+        </form>
+      </section>
+    </div>
+  

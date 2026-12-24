@@ -1,0 +1,14 @@
+
+    <button
+      type="button"
+      class="mm-checkbox"
+      [class.mm-checkbox--checked]="checked"
+      [attr.aria-pressed]="checked"
+      [attr.aria-label]="label ? 'Toggle ' + label : 'Toggle item'"
+      (click)="toggled.emit()"
+    >
+      @if (checked) {
+        <span class="mm-checkbox__mark" aria-hidden="true">✓</span>
+      }
+    </button>
+  

@@ -1,0 +1,28 @@
+
+      .mm-like-btn {
+        min-width: 88px;
+        height: 42px;
+        padding-inline: 14px;
+        border-radius: 21px;
+        background-color: var(--mm-bg-cream);
+        color: var(--mm-espresso);
+        font-family: var(--mm-font-sans);
+        font-weight: 600;
+        font-size: 13px;
+        line-height: 18px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        white-space: nowrap;
+        transition: background-color 0.15s ease, color 0.15s ease;
+
+        &:hover {
+          background-color: var(--mm-sand);
+        }
+
+        &--liked {
+          background-color: var(--mm-sand);
+          color: var(--mm-accent);
+        }
+      }
+    

@@ -1,0 +1,11 @@
+
+    <button
+      type="button"
+      class="mm-follow-btn"
+      [class.mm-follow-btn--following]="following"
+      [attr.aria-pressed]="following"
+      (click)="toggled.emit()"
+    >
+      <span>{{ following ? 'Following' : 'Follow' }}</span>
+    </button>
+  

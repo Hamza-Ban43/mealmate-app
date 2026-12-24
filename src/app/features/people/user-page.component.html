@@ -1,0 +1,20 @@
+
+    <div class="mm-container mm-user">
+      @if (person(); as p) {
+        <header>
+          <img [src]="p.avatar" [alt]="p.name" width="96" height="96" />
+          <div>
+            <h1 class="mm-page-title">{{ p.name }}</h1>
+            <p class="mm-lead">{{ p.handle }} · {{ followers() }} followers · {{ list().length }} recipes</p>
+            <p>{{ p.bio }}</p>
+          </div>
+          @if (p.id !== auth.uid()) {
+            <mm-author-follow-button [following]="recipes.isFollowing(p.id)" (toggled)="auth.requireLogin() && recipes.toggleFollow(p.id)" />
+          }
+        </header>
+        <div class="mm-cards-grid">
+          @for (r of list(); track r.id) { <mm-recipe-card [recipe]="r" (cardClicked)="open(r.id)" /> }
+          @empty { <p class="mm-lead">No recipes yet.</p> }
+        </div>
+      } @else { <p class="mm-lead">Loading…</p> }
+    </div>

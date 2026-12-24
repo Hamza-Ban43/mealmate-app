@@ -1,0 +1,158 @@
+
+    <div class="mm-profile mm-container">
+      
+      <section class="mm-profile__banner">
+        <div class="mm-profile__info">
+          <img
+            [src]="auth.user().avatar"
+            [alt]="auth.user().name"
+            class="mm-profile__avatar"
+            width="112"
+            height="112"
+          />
+          <div class="mm-profile__bio-col">
+            <p class="mm-eyebrow">YOUR KITCHEN</p>
+            <h1 class="mm-profile__name">{{ auth.user().name }}</h1>
+            <p class="mm-profile__handle">
+              {{ auth.user().handle }} &nbsp;·&nbsp; {{ auth.user().role }}
+            </p>
+            <p class="mm-profile__bio">{{ auth.user().bio }}</p>
+          </div>
+        </div>
+
+        <div class="mm-profile__actions">
+          <p class="mm-profile__stats">
+            {{ recipeService.userRecipes().length }} recipes &nbsp;&nbsp;·&nbsp;&nbsp;
+            {{ (auth.uid() || auth.isDemo()) ? recipeService.followersCount() : auth.user().followersCount }} followers
+          </p>
+          @if (auth.uid() || auth.isDemo()) {
+            <button type="button" class="mm-btn mm-btn--white" (click)="startEdit()">
+              Edit profile
+            </button>
+            <button type="button" class="mm-btn mm-btn--white" (click)="logout()">
+              Log out
+            </button>
+          } @else {
+            <a routerLink="/login" class="mm-btn mm-btn--white">Log in</a>
+          }
+        </div>
+      </section>
+
+      @if (isEditing()) {
+        <section class="mm-profile__edit">
+          <label>
+            Name
+            <input class="mm-input" [formControl]="edit.controls.name" maxlength="60" />
+          </label>
+          <label>
+            Role
+            <input class="mm-input" [formControl]="edit.controls.role" maxlength="60" />
+          </label>
+          <label>
+            Bio
+            <textarea class="mm-textarea" rows="2" [formControl]="edit.controls.bio" maxlength="300"></textarea>
+          </label>
+          <label>
+            Profile photo
+            <input type="file" accept="image/*" (change)="onAvatarSelected($event)" />
+          </label>
+          @if (editError()) {
+            <p role="alert">{{ editError() }}</p>
+          }
+          <div class="mm-profile__edit-actions">
+            <button
+              type="button"
+              class="mm-btn mm-btn--primary"
+              [disabled]="isSaving() || edit.invalid"
+              (click)="saveProfile()"
+            >
+              {{ isSaving() ? 'Saving…' : 'Save profile' }}
+            </button>
+            <button type="button" class="mm-btn mm-btn--white" (click)="isEditing.set(false)">
+              Cancel
+            </button>
+          </div>
+
+          @if (auth.uid()) {
+          <label>
+            Delete account (type your password)
+            <input type="password" class="mm-input" [(ngModel)]="deletePassword" />
+          </label>
+          <div class="mm-profile__edit-actions">
+            <button
+              type="button"
+              class="mm-btn mm-btn--cream"
+              [disabled]="isSaving() || !deletePassword"
+              (click)="deleteAccount()"
+            >
+              Delete my account
+            </button>
+          </div>
+          }
+        </section>
+      }
+
+      @if (auth.uid() || auth.isDemo()) { <mm-connections /> }
+
+      
+      <section class="mm-profile__section">
+        <div class="mm-profile__toolbar">
+          <h2 class="mm-profile__section-title">Your recipes</h2>
+          <a routerLink="/recipes/new" class="mm-btn mm-btn--primary">＋ Add recipe</a>
+        </div>
+
+        @if (recipeService.editStatusMessage()) {
+          <p class="mm-profile__status">{{ recipeService.editStatusMessage() }}</p>
+        }
+
+        <div class="mm-profile__recipes-grid">
+          @for (recipe of recipeService.userRecipes(); track recipe.id) {
+            <article class="mm-profile__recipe-card" [class.mm-profile__recipe-card--new]="recipe.justPublished">
+              <img [src]="recipe.image" [alt]="recipe.title" class="mm-profile__recipe-thumb" />
+              <div class="mm-profile__recipe-info">
+                <h3>{{ recipe.title }}</h3>
+                <p>
+                  {{ recipe.justPublished ? 'Just published' : recipe.cookTime }} · {{ recipe.category }}
+                </p>
+              </div>
+              <div class="mm-profile__recipe-actions">
+                <button type="button" class="mm-btn mm-btn--cream" (click)="previewRecipe(recipe)">
+                  View
+                </button>
+                <a [routerLink]="['/recipes', recipe.id, 'edit']" class="mm-btn mm-btn--cream">
+                  Edit recipe
+                </a>
+                <button type="button" class="mm-btn mm-btn--cream" (click)="deleteRecipe(recipe)">
+                  Delete
+                </button>
+              </div>
+            </article>
+          }
+        </div>
+      </section>
+
+      
+      <section class="mm-profile__saved-card">
+        <div class="mm-profile__saved-copy">
+          <h2>Saved recipes</h2>
+          <p>Revisit the recipes you want to make again.</p>
+        </div>
+        <a routerLink="/saved" class="mm-btn mm-btn--sand">Open recipe box →</a>
+      </section>
+
+      
+      <section class="mm-profile__section mm-profile__section--last">
+        <h2 class="mm-profile__section-title">Recent activity</h2>
+        @if (auth.uid() || auth.isDemo()) {
+          @for (item of recipeService.myActivity(); track item.id) {
+            <a [routerLink]="['/recipes', item.recipeId]" class="mm-profile__activity-card">
+              <h3>You commented on {{ item.title }}</h3>
+              <p>{{ item.date }} · Recipe comment</p>
+            </a>
+          } @empty {
+            <p class="mm-lead">No activity yet.</p>
+          }
+        }
+      </section>
+    </div>
+  

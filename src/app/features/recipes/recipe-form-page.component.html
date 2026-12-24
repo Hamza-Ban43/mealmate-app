@@ -1,0 +1,236 @@
+
+    <div class="mm-editor mm-container">
+      <div class="mm-editor__head">
+        <div class="mm-editor__titles">
+          <p class="mm-eyebrow">
+            {{ isEdit() ? 'YOUR RECIPES / EDIT' : 'YOUR RECIPES / NEW' }}
+          </p>
+          <h1 class="mm-page-title">
+            {{ isEdit() ? 'Edit recipe' : 'Add a recipe' }}
+          </h1>
+          <p class="mm-lead">
+            {{
+              isEdit()
+                ? 'Fine-tune your recipe before sharing it again.'
+                : 'Share a dish other home cooks will want to make.'
+            }}
+          </p>
+        </div>
+
+        <div class="mm-editor__actions">
+          <a routerLink="/profile" class="mm-btn mm-btn--white">Cancel</a>
+          <button
+            type="button"
+            class="mm-btn mm-btn--primary"
+            [disabled]="isSubmitting() || (isEdit() && !formFilled())"
+            [attr.aria-busy]="isSubmitting()"
+            (click)="onSubmit()"
+          >
+            @if (isSubmitting()) {
+              <span class="mm-spinner" aria-hidden="true"></span>
+            }
+            {{ isSubmitting() ? isEdit() ? 'Saving…' : 'Publishing…' : isEdit() ? 'Save changes' : 'Publish recipe' }}
+          </button>
+        </div>
+      </div>
+
+      @if (errorMessage()) {
+        <p class="mm-editor__error" role="alert">{{ errorMessage() }}</p>
+      }
+
+      @if (isSubmitting()) {
+        <p class="mm-editor__status" role="status" aria-live="polite">
+          {{ isEdit() ? 'Saving your recipe…' : 'Publishing your recipe…' }}
+        </p>
+      }
+
+      @if (isEdit() && !formFilled()) {
+        <p class="mm-lead">Loading recipe. Only your own recipes can be edited.</p>
+      } @else {
+      <form class="mm-editor__columns" [formGroup]="form" (ngSubmit)="onSubmit()">
+        
+        <div class="mm-editor__main">
+          
+          <section class="mm-editor__card">
+            <div class="mm-editor__card-head">
+              <h2 class="mm-editor__card-title">01 &nbsp;Recipe basics</h2>
+              @if (!isEdit()) {
+                <button
+                  type="button"
+                  class="mm-editor__sample-link"
+                  (click)="fillSampleAdd()"
+                >
+                  Fill sample recipe
+                </button>
+              }
+            </div>
+
+            <div class="mm-editor__field">
+              <label for="recipe-title" class="mm-editor__label">Recipe title</label>
+              <input
+                id="recipe-title"
+                type="text"
+                formControlName="title"
+                class="mm-input"
+                placeholder="e.g. Lemon herb couscous"
+              />
+              @if (form.controls.title.touched && form.controls.title.invalid) { <small role="alert">Title is required.</small> }
+            </div>
+
+            <div class="mm-editor__field">
+              <label for="recipe-desc" class="mm-editor__label">Description</label>
+              <textarea
+                id="recipe-desc"
+                rows="3"
+                formControlName="description"
+                class="mm-textarea"
+                placeholder="Tell us what makes this recipe special."
+              ></textarea>
+            </div>
+          </section>
+
+          
+          <section class="mm-editor__card" formArrayName="ingredients">
+            <h2 class="mm-editor__card-title">02 &nbsp;Ingredients</h2>
+
+            @for (ctrl of ingredientsArray.controls; track $index) {
+              <div class="mm-editor__ing-row" [formGroupName]="$index">
+                <div class="mm-editor__field mm-editor__ing-name">
+                  <label [for]="'ing-name-' + $index" class="mm-editor__label">Ingredient</label>
+                  <input
+                    [id]="'ing-name-' + $index"
+                    type="text"
+                    formControlName="name"
+                    class="mm-input"
+                    placeholder="Couscous"
+                  />
+                </div>
+                <div class="mm-editor__field mm-editor__ing-qty">
+                  <label [for]="'ing-qty-' + $index" class="mm-editor__label">Quantity</label>
+                  <input
+                    [id]="'ing-qty-' + $index"
+                    type="text"
+                    formControlName="quantity"
+                    class="mm-input"
+                    placeholder="1 cup"
+                  />
+                </div>
+                <mat-form-field appearance="outline" subscriptSizing="dynamic"><mat-label>Aisle</mat-label><mat-select formControlName="aisle">@for (a of aisles; track a) { <mat-option [value]="a">{{ a }}</mat-option> }</mat-select></mat-form-field>
+                <button type="button" class="mm-btn mm-btn--cream" [disabled]="ingredientsArray.length === 1" (click)="ingredientsArray.removeAt($index)">Remove</button>
+                @if (ctrl.touched && ctrl.invalid) { <small role="alert">Ingredient name is required.</small> }
+              </div>
+            }
+
+            <div>
+              <button type="button" class="mm-btn mm-btn--sage" (click)="addIngredient()">
+                ＋ Add ingredient
+              </button>
+            </div>
+          </section>
+
+          
+          <section class="mm-editor__card" formArrayName="steps">
+            <h2 class="mm-editor__card-title">03 &nbsp;Instructions</h2>
+
+            @for (ctrl of stepsArray.controls; track $index) {
+              <div class="mm-editor__field">
+                <label [for]="'step-desc-' + $index" class="mm-editor__label">
+                  Step {{ $index + 1 }}
+                </label>
+                <textarea
+                  [id]="'step-desc-' + $index"
+                  rows="2"
+                  [formControl]="ctrl"
+                  class="mm-textarea"
+                  placeholder="Describe this cooking step..."
+                ></textarea>
+                @if (ctrl.touched && ctrl.invalid) { <small role="alert">Describe this step.</small> }
+                <button type="button" class="mm-btn mm-btn--cream" [disabled]="stepsArray.length === 1" (click)="stepsArray.removeAt($index)">Remove step</button>
+              </div>
+            }
+
+            <div>
+              <button type="button" class="mm-btn mm-btn--sage" (click)="addStep()">
+                ＋ Add step
+              </button>
+            </div>
+          </section>
+        </div>
+
+        
+        <aside class="mm-editor__side">
+          <section class="mm-editor__side-card">
+            <h2 class="mm-editor__card-title">Recipe photo</h2>
+
+            @if (selectedPhoto()) {
+              <div class="mm-editor__photo-preview">
+                <img [src]="selectedPhoto()" alt="Recipe photo preview" />
+              </div>
+              <label class="mm-btn mm-btn--sage" for="recipe-photo-upload">Change photo</label>
+            } @else {
+              <label class="mm-editor__dropzone" for="recipe-photo-upload">
+                <span class="mm-editor__dropzone-plus">＋</span>
+                <span class="mm-editor__dropzone-title">Add a photo of your dish</span>
+                <span class="mm-editor__dropzone-sub">JPG or PNG</span>
+              </label>
+            }
+
+            <input
+              id="recipe-photo-upload"
+              type="file"
+              accept="image/*"
+              class="mm-sr-only"
+              (change)="onFileSelected($event)"
+            />
+
+            @if (isEdit()) {
+              <div class="mm-editor__photo-actions">
+                <button type="button" class="mm-btn mm-btn--sand" (click)="keepCurrentPhoto()">
+                  Keep current photo
+                </button>
+              </div>
+            }
+          </section>
+
+          <section class="mm-editor__side-card">
+            <h2 class="mm-editor__card-title">Recipe details</h2>
+
+            <div class="mm-editor__field">
+              <label for="recipe-time" class="mm-editor__label">Cooking time (minutes)</label>
+              <input
+                id="recipe-time" type="number" min="1"
+                formControlName="cookingTime"
+                class="mm-input"
+                />
+              @if (form.controls.cookingTime.touched && form.controls.cookingTime.invalid) { <small role="alert">Enter minutes (1 or more).</small> }
+            </div>
+
+            <div class="mm-editor__field">
+              <label for="recipe-servings" class="mm-editor__label">Servings</label>
+              <input
+                id="recipe-servings"
+                type="number"
+                min="1"
+                formControlName="servings"
+                class="mm-input"
+              />
+              @if (form.controls.servings.touched && form.controls.servings.invalid) { <small role="alert">At least 1 serving.</small> }
+            </div>
+
+            <mat-form-field appearance="outline" subscriptSizing="dynamic"><mat-label>Cuisine</mat-label><mat-select formControlName="cuisine">@for (c of cuisines; track c) { <mat-option [value]="c">{{ c }}</mat-option> }</mat-select></mat-form-field>
+            @for (n of nutrients; track n) {
+              <label class="mm-editor__label">{{ n }} (per serving)
+                <input [formControlName]="n" class="mm-input" placeholder="e.g. 20 g" />
+              </label>
+            }
+
+            <div class="mm-editor__field">
+              
+              <mat-form-field appearance="outline" subscriptSizing="dynamic"><mat-label>Category</mat-label><mat-select id="recipe-category" formControlName="category">@for (cat of categories; track cat) { <mat-option [value]="cat">{{ cat }}</mat-option> }</mat-select></mat-form-field>
+            </div>
+          </section>
+        </aside>
+      </form>
+      }
+    </div>
+  

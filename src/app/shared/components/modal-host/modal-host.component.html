@@ -1,0 +1,236 @@
+
+    @if (modal.activeModal(); as current) {
+      <div class="mm-modal-backdrop" (click)="close()">
+        <div
+          class="mm-modal-dialog"
+          role="dialog"
+          aria-modal="true"
+          (click)="$event.stopPropagation()"
+        >
+          @switch (current.type) {
+            @case ('recipe-preview') {
+              @if (previewRecipe(); as recipe) {
+                <div class="mm-modal__header">
+                  <span class="mm-eyebrow">
+                    {{
+                      recipe.justPublished
+                        ? 'RECIPE PUBLISHED'
+                        : recipe.category.toUpperCase() + ' · ' + recipe.totalMinutes + ' MIN · ' + recipe.difficulty.toUpperCase()
+                    }}
+                  </span>
+                  <button type="button" class="mm-btn mm-btn--cream mm-modal__close" (click)="close()">
+                    × Close
+                  </button>
+                </div>
+                <h2 class="mm-modal__title">{{ recipe.title }}</h2>
+                <p class="mm-modal__subtitle">{{ recipe.quickDescription || recipe.description }}</p>
+                <div class="mm-modal__preview-img">
+                  <img [src]="recipe.image" [alt]="recipe.title" />
+                </div>
+                <div class="mm-modal__footer-actions">
+                  @if (recipe.ownedByUser && !current.fromProfile) {
+                    <button
+                      type="button"
+                      class="mm-btn mm-btn--primary"
+                      (click)="goTo('/recipes/' + recipe.id + '/edit')"
+                    >
+                      Edit your recipe
+                    </button>
+                  }
+                  <button
+                    type="button"
+                    class="mm-btn mm-btn--sand"
+                    (click)="goTo('/recipes/' + recipe.id)"
+                  >
+                    View full recipe →
+                  </button>
+                  <button type="button" class="mm-btn mm-btn--cream" (click)="close()">
+                    {{ current.fromProfile ? 'Back to profile' : 'Back to browsing' }}
+                  </button>
+                </div>
+              }
+            }
+
+            @case ('plan-meal') {
+              <div class="mm-modal__header">
+                <span class="mm-eyebrow">MEAL PLANNER</span>
+                <button type="button" class="mm-btn mm-btn--cream mm-modal__close" (click)="close()">
+                  × Close
+                </button>
+              </div>
+              <h2 class="mm-modal__title">Plan a meal</h2>
+              <p class="mm-modal__subtitle">
+                Choose a recipe below to add or replace the meal in this slot.
+              </p>
+              <p class="mm-modal__slot-label">{{ current.mealType }} · {{ current.dayName }}</p>
+              <div class="mm-modal__recipe-list">
+                @for (r of recipeService.recipes(); track r.id) {
+                  <button
+                    type="button"
+                    class="mm-modal__recipe-row"
+                    (click)="selectMeal(current.dayKey, current.mealType, r.id)"
+                  >
+                    <img [src]="r.image" [alt]="r.title" class="mm-modal__recipe-thumb" />
+                    <div class="mm-modal__recipe-info">
+                      <span class="mm-modal__recipe-name">{{ r.title }}</span>
+                      <span class="mm-modal__recipe-meta">{{ r.totalMinutes }} min · {{ r.difficulty }}</span>
+                    </div>
+                    <span class="mm-modal__recipe-plus">＋</span>
+                  </button>
+                }
+              </div>
+              <div class="mm-modal__footer-actions mm-modal__footer-actions--stack">
+                @if (planner.getSlotRecipe(current.dayKey, current.mealType)) {
+                  <button
+                    type="button"
+                    class="mm-btn mm-btn--cream"
+                    (click)="selectMeal(current.dayKey, current.mealType, null)"
+                  >
+                    Remove meal
+                  </button>
+                }
+                <button
+                  type="button"
+                  class="mm-btn mm-btn--dark"
+                  (click)="goTo('/planner')"
+                >
+                  View Meal Planner →
+                </button>
+              </div>
+            }
+
+            @case ('write-comment') {
+              <div class="mm-modal__header">
+                <span class="mm-eyebrow">RECIPE DISCUSSION</span>
+                <button type="button" class="mm-btn mm-btn--cream mm-modal__close" (click)="close()">
+                  × Close
+                </button>
+              </div>
+              <h2 class="mm-modal__title">Write a comment</h2>
+              <p class="mm-modal__subtitle">
+                Share your notes or tips for {{ current.recipeTitle }}.
+              </p>
+              <textarea
+                class="mm-textarea mm-modal__textarea"
+                rows="3"
+                [formControl]="comment" mmAutofocus maxlength="1000"
+                placeholder="Made this for lunch and loved the lemon dressing!"
+              ></textarea>
+              <div class="mm-modal__footer-actions">
+                <button
+                  type="button"
+                  class="mm-btn mm-btn--primary"
+                  [disabled]="!comment.value.trim()"
+                  (click)="submitComment(current.recipeId)"
+                >
+                  Post comment
+                </button>
+              </div>
+            }
+
+            @case ('rate-recipe') {
+              <div class="mm-modal__header">
+                <span class="mm-eyebrow">RECIPE REVIEW</span>
+                <button type="button" class="mm-btn mm-btn--cream mm-modal__close" (click)="close()">
+                  × Close
+                </button>
+              </div>
+              <h2 class="mm-modal__title">Rate this recipe</h2>
+              <p class="mm-modal__subtitle">
+                How did your {{ current.recipeTitle }} turn out?
+              </p>
+              <div class="mm-modal__stars">
+                @for (star of [1, 2, 3, 4, 5]; track star) {
+                  <button
+                    type="button"
+                    class="mm-modal__star-btn"
+                    (click)="submitRating(current.recipeId, star)"
+                  >
+                    ★ {{ star }}
+                  </button>
+                }
+              </div>
+            }
+
+            @case ('add-custom-item') {
+              <div class="mm-modal__header">
+                <span class="mm-eyebrow">PANTRY EXTRAS</span>
+                <button type="button" class="mm-btn mm-btn--cream mm-modal__close" (click)="close()">
+                  × Close
+                </button>
+              </div>
+              <h2 class="mm-modal__title">Add a custom item</h2>
+              <p class="mm-modal__subtitle">
+                Add an item that isn’t part of your planned meals.
+              </p>
+              <div class="mm-modal__custom-row">
+                <input
+                  type="text"
+                  class="mm-input"
+                  [formControl]="itemName" mmAutofocus
+                  placeholder="Oat milk"
+                  aria-label="Custom item name"
+                />
+                <input
+                  type="text"
+                  class="mm-input mm-modal__qty-input"
+                  [formControl]="itemQty"
+                  placeholder="1 carton"
+                  aria-label="Custom item quantity"
+                />
+              </div>
+              <div class="mm-modal__footer-actions">
+                <button
+                  type="button"
+                  class="mm-btn mm-btn--primary"
+                  [disabled]="!itemName.value.trim()"
+                  (click)="submitCustomItem()"
+                >
+                  Add to shopping list
+                </button>
+              </div>
+            }
+
+            @case ('filter-picker') {
+              <div class="mm-modal__header">
+                <span class="mm-eyebrow">EXPLORE RECIPES</span>
+                <button type="button" class="mm-btn mm-btn--cream mm-modal__close" (click)="close()">
+                  × Close
+                </button>
+              </div>
+              <h2 class="mm-modal__title">{{ filterTitle(current.filterKind) }}</h2>
+              <p class="mm-modal__subtitle">
+                {{
+                  current.filterKind === 'sort'
+                    ? 'Choose an order for the recipe results.'
+                    : 'Choose a filter to update the recipe results.'
+                }}
+              </p>
+              <div class="mm-modal__filter-list">
+                @for (opt of filterOptions(current.filterKind); track opt) {
+                  <button
+                    type="button"
+                    class="mm-btn mm-modal__filter-option"
+                    [class.mm-btn--sand]="current.currentValue === opt"
+                    [class.mm-btn--cream]="current.currentValue !== opt"
+                    (click)="chooseFilter(current, opt)"
+                  >
+                    {{ opt }}
+                  </button>
+                }
+              </div>
+              <div class="mm-modal__footer-actions">
+                <button
+                  type="button"
+                  class="mm-btn mm-btn--cream"
+                  (click)="clearFilter(current)"
+                >
+                  Clear filters
+                </button>
+              </div>
+            }
+          }
+        </div>
+      </div>
+    }
+  

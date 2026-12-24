@@ -1,0 +1,98 @@
+
+    <div class="mm-notif mm-container">
+      <div class="mm-notif__head">
+        <div class="mm-notif__titles">
+          <p class="mm-eyebrow">WHAT’S NEW</p>
+          <h1 class="mm-page-title">Notifications</h1>
+          <p class="mm-lead">Keep up with the cooks and conversations you follow.</p>
+        </div>
+
+        @if (notifications.unreadCount() > 0) {
+          <button
+            type="button"
+            class="mm-btn mm-btn--white"
+            (click)="notifications.markAllRead()"
+          >
+            Mark all as read
+          </button>
+        } @else {
+          <span class="mm-btn mm-btn--sage mm-notif__all-read">✓ All read</span>
+        }
+      </div>
+
+      <p class="mm-notif__unread-label">
+        {{
+          notifications.unreadCount() > 0
+            ? notifications.unreadCount() + ' unread'
+            : 'All notifications read'
+        }}
+      </p>
+
+      <div class="mm-notif__layout">
+        
+        <section class="mm-notif__timeline">
+          <p class="mm-eyebrow">TODAY</p>
+
+          @for (item of notifications.todayNotifications(); track item.id) {
+            <div class="mm-notif__divider"></div>
+            <button
+              type="button"
+              class="mm-notif__row"
+              [class.mm-notif__row--unread]="item.unread"
+              (click)="openNotification(item)"
+            >
+              <div class="mm-notif__row-left">
+                @if (item.avatar) {
+                  <img [src]="item.avatar" alt="" class="mm-notif__avatar" width="38" height="38" />
+                } @else {
+                  <span class="mm-notif__icon">{{ item.iconText || '✓' }}</span>
+                }
+                <div class="mm-notif__msg">
+                  <p class="mm-notif__text">{{ item.message }}</p>
+                  <p class="mm-notif__time">{{ item.timeLabel }}</p>
+                </div>
+              </div>
+              <span class="mm-notif__tag" [class.mm-notif__tag--unread]="item.unread">
+                {{ item.unread ? 'NEW · ' + item.tag : item.tag }}
+              </span>
+            </button>
+          }
+
+          <p class="mm-eyebrow mm-notif__earlier-label">EARLIER</p>
+
+          @for (item of notifications.earlierNotifications(); track item.id) {
+            <div class="mm-notif__divider"></div>
+            <button
+              type="button"
+              class="mm-notif__row"
+              (click)="openNotification(item)"
+            >
+              <div class="mm-notif__row-left">
+                @if (item.avatar) {
+                  <img [src]="item.avatar" alt="" class="mm-notif__avatar" width="38" height="38" />
+                } @else {
+                  <span class="mm-notif__icon">{{ item.iconText || '✓' }}</span>
+                }
+                <div class="mm-notif__msg">
+                  <p class="mm-notif__text">{{ item.message }}</p>
+                  <p class="mm-notif__time">{{ item.timeLabel }}</p>
+                </div>
+              </div>
+              <span class="mm-notif__tag">{{ item.tag }}</span>
+            </button>
+          }
+        </section>
+
+        
+        <aside class="mm-notif__shortcut">
+          <h2 class="mm-notif__shortcut-title">Keep planning</h2>
+          <p class="mm-notif__shortcut-desc">
+            Check your weekly meals and grocery list before heading to the store.
+          </p>
+          <a routerLink="/planner" class="mm-btn mm-btn--white">
+            Open Meal Planner →
+          </a>
+        </aside>
+      </div>
+    </div>
+  

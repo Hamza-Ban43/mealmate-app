@@ -1,0 +1,43 @@
+
+      .mm-people {
+        padding-top: 28px;
+        padding-bottom: 42px;
+        min-height: 600px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+
+        &__card {
+          display: flex;
+          align-items: center;
+          gap: 14px;
+          background-color: var(--mm-surface);
+          border-radius: 15px;
+          padding: 14px 16px;
+
+          img {
+            border-radius: 50%;
+            object-fit: cover;
+          }
+        }
+
+        &__info {
+          flex: 1;
+          min-width: 0;
+          font-size: 13px;
+          color: var(--mm-muted);
+
+          h2 {
+            font-size: 16px;
+            color: var(--mm-espresso);
+          }
+        }
+
+        &__recipes {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 10px;
+          color: var(--mm-accent);
+        }
+      }
+    

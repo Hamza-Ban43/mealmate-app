@@ -1,0 +1,18 @@
+
+    <mat-tab-group>
+      @for (tab of [{ label: 'Followers', list: followers() }, { label: 'Following', list: following() }]; track tab.label) {
+        <mat-tab [label]="tab.label + ' (' + tab.list.length + ')'">
+          @for (p of tab.list; track p.id) {
+            <div class="row">
+              <a [routerLink]="['/people', p.id]">
+                <img [src]="p.avatar" alt="" width="44" height="44" />
+                <span><strong>{{ p.name }}</strong><small>{{ p.handle }}</small></span>
+              </a>
+              <button mat-stroked-button type="button" (click)="tab.label === 'Followers' ? remove(p) : recipes.toggleFollow(p.id)">
+                {{ tab.label === 'Followers' ? 'Remove' : 'Unfollow' }}
+              </button>
+            </div>
+          } @empty { <p class="row">Nobody here yet.</p> }
+        </mat-tab>
+      }
+    </mat-tab-group>

@@ -1,0 +1,1 @@
+{"hosting":{"public":"dist/mealmate/browser","rewrites":[{"source":"**","destination":"/index.csr.html"}]},"firestore":{"rules":"firestore.rules"}}

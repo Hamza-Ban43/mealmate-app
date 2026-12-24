@@ -1,0 +1,189 @@
+
+      .mm-nav-wrap {
+        padding: 18px var(--mm-gutter-nav);
+        width: 100%;
+      }
+
+      .mm-nav {
+        max-width: var(--mm-nav-max);
+        height: 70px;
+        margin-inline: auto;
+        background-color: var(--mm-surface);
+        border-radius: 19px;
+        padding-inline: 22px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+
+        &__brand {
+          display: inline-flex;
+          align-items: center;
+          flex-shrink: 0;
+
+          img {
+            width: 127px;
+            height: 47px;
+            object-fit: contain;
+          }
+        }
+
+        &__links {
+          display: flex;
+          align-items: center;
+          gap: 11px;
+        }
+
+        &__link {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          height: 43px;
+          padding-inline: 8px;
+          border-radius: 22px;
+          font-weight: 600;
+          font-size: 13px;
+          line-height: 18px;
+          color: var(--mm-espresso);
+          white-space: nowrap;
+          transition: background-color 0.15s ease, color 0.15s ease, padding 0.15s ease;
+
+          &:hover {
+            color: var(--mm-accent);
+          }
+
+          &--active {
+            background-color: var(--mm-sand);
+            color: var(--mm-accent);
+            padding-inline: 17px;
+          }
+        }
+
+        &__actions {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          flex-shrink: 0;
+        }
+
+        &__add-btn {
+          height: 43px;
+          padding-inline: 17px;
+        }
+
+        &__bell {
+          position: relative;
+          width: 40px;
+          height: 40px;
+          border-radius: 20px;
+          background-color: var(--mm-bg-cream);
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          transition: background-color 0.15s ease;
+
+          &:hover,
+          &--active {
+            background-color: var(--mm-sand);
+          }
+        }
+
+        &__badge {
+          position: absolute;
+          top: 8px;
+          right: 9px;
+          width: 8px;
+          height: 8px;
+          border-radius: 50%;
+          background-color: var(--mm-accent);
+          border: 1.5px solid var(--mm-surface);
+        }
+
+        &__avatar {
+          width: 38px;
+          height: 38px;
+          border-radius: 19px;
+          overflow: hidden;
+          display: inline-flex;
+          flex-shrink: 0;
+
+          img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+          }
+        }
+
+        &__menu-btn {
+          display: none;
+          width: 40px;
+          height: 40px;
+          border-radius: 12px;
+          background-color: var(--mm-bg-cream);
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          gap: 4px;
+
+          span {
+            display: block;
+            width: 18px;
+            height: 2px;
+            background-color: var(--mm-espresso);
+            border-radius: 2px;
+          }
+        }
+      }
+
+      .mm-nav-drawer {
+        display: none;
+        max-width: var(--mm-nav-max);
+        margin: 10px auto 0;
+        background-color: var(--mm-surface);
+        border-radius: 19px;
+        padding: 16px;
+        flex-direction: column;
+        gap: 6px;
+        box-shadow: var(--mm-shadow-card-hover);
+
+        &__link {
+          padding: 11px 14px;
+          border-radius: 12px;
+          font-weight: 600;
+          font-size: 14px;
+          color: var(--mm-espresso);
+
+          &--active {
+            background-color: var(--mm-sand);
+            color: var(--mm-accent);
+          }
+        }
+
+        &__cta {
+          margin-top: 8px;
+          width: 100%;
+        }
+      }
+
+      @media (max-width: 1024px) {
+        .mm-nav {
+          padding-inline: 16px;
+
+          &__links {
+            display: none;
+          }
+
+          &__add-btn {
+            display: none;
+          }
+
+          &__menu-btn {
+            display: inline-flex;
+          }
+        }
+
+        .mm-nav-drawer {
+          display: flex;
+        }
+      }
+    

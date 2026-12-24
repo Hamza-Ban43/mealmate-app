@@ -1,0 +1,40 @@
+
+    <div class="mm-people mm-container">
+      <p class="mm-eyebrow">THE COMMUNITY</p>
+      <h1 class="mm-page-title">Find people</h1>
+
+      <input
+        type="search"
+        class="mm-input mm-input--white"
+        placeholder="Search by name or @handle"
+        aria-label="Search for people"
+        [ngModel]="query()"
+        (ngModelChange)="query.set($event)"
+      />
+
+      @if (errorMessage()) {
+        <p role="alert">{{ errorMessage() }}</p>
+      }
+
+      @for (person of results(); track person.id) {
+        <article class="mm-people__card">
+          <img [src]="person.avatar" [alt]="person.name" width="52" height="52" />
+          <div class="mm-people__info">
+            <h2><a [routerLink]="['/people', person.id]">{{ person.name }}</a></h2>
+            <p>{{ person.handle }} · {{ person.bio }}</p>
+            <p class="mm-people__recipes">
+              @for (recipe of recipesOf(person.id); track recipe.id) {
+                <a [routerLink]="['/recipes', recipe.id]">{{ recipe.title }}</a>
+              }
+            </p>
+          </div>
+          <mm-author-follow-button
+            [following]="recipeService.isFollowing(person.id)"
+            (toggled)="auth.requireLogin() && recipeService.toggleFollow(person.id)"
+          />
+        </article>
+      } @empty {
+        <p class="mm-lead">No people found.</p>
+      }
+    </div>
+  

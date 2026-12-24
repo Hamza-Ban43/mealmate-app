@@ -1,0 +1,11 @@
+
+    <button
+      type="button"
+      class="mm-like-btn"
+      [class.mm-like-btn--liked]="liked"
+      [attr.aria-pressed]="liked"
+      (click)="toggled.emit()"
+    >
+      <span>{{ liked ? '♥ Liked' : '♡ Like' }}</span>
+    </button>
+  

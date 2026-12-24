@@ -1,0 +1,24 @@
+
+    <article
+      class="mm-recipe-card"
+      [class.mm-recipe-card--compact]="variant === 'compact'"
+      tabindex="0"
+      role="button"
+      (click)="cardClicked.emit(recipe)"
+      (keydown.enter)="cardClicked.emit(recipe)"
+      (keydown.space)="$event.preventDefault(); cardClicked.emit(recipe)"
+    >
+      <div class="mm-recipe-card__media">
+        <img [src]="recipe.image" [alt]="recipe.image.includes('/cat-') ? recipe.category + ' category photo (illustrative)' : recipe.title" loading="lazy" />
+      </div>
+      <div class="mm-recipe-card__body">
+        <p class="mm-recipe-card__meta">
+          {{ recipe.category.toUpperCase() }} · {{ recipe.cuisine || 'Other' }} · {{ recipe.totalMinutes | duration }} &nbsp;·&nbsp; ★ {{ recipe.rating | number: '1.1-1' }}
+        </p>
+        <h3 class="mm-recipe-card__title">{{ recipe.title }}</h3>
+        @if (showDifficulty) {
+          <p class="mm-recipe-card__difficulty">{{ recipe.difficulty }}</p>
+        }
+      </div>
+    </article>
+  

@@ -1,0 +1,193 @@
+
+      .mm-editor {
+        padding-top: 22px;
+        padding-bottom: 36px;
+        display: flex;
+        flex-direction: column;
+        gap: 19px;
+
+        &__head {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 16px;
+          flex-wrap: wrap;
+        }
+
+        &__titles {
+          display: flex;
+          flex-direction: column;
+          gap: 7px;
+        }
+
+        &__actions {
+          display: flex;
+          gap: 8px;
+          flex-wrap: wrap;
+        }
+
+        &__error {
+          font-weight: 600;
+          font-size: 13px;
+          color: var(--mm-accent);
+        }
+
+        &__status {
+          margin: 0;
+          font-size: 13px;
+          font-weight: 600;
+          color: var(--mm-accent);
+        }
+
+        &__columns {
+          display: grid;
+          grid-template-columns: 850fr 442fr;
+          gap: 20px;
+          align-items: start;
+        }
+
+        &__main,
+        &__side {
+          display: flex;
+          flex-direction: column;
+          gap: 15px;
+        }
+
+        &__card {
+          background-color: var(--mm-surface);
+          border-radius: 17px;
+          padding: 20px 24px;
+          display: flex;
+          flex-direction: column;
+          gap: 10px;
+        }
+
+        &__side-card {
+          background-color: var(--mm-surface);
+          border-radius: 17px;
+          padding: 17px;
+          display: flex;
+          flex-direction: column;
+          gap: 9px;
+        }
+
+        &__card-head {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 12px;
+        }
+
+        &__card-title {
+          font-family: var(--mm-font-display);
+          font-weight: 700;
+          font-size: 23px;
+          line-height: 26px;
+          color: var(--mm-espresso);
+        }
+
+        &__sample-link {
+          font-size: 12px;
+          font-weight: 600;
+          color: var(--mm-accent);
+
+          &:hover {
+            text-decoration: underline;
+          }
+        }
+
+        &__field {
+          display: flex;
+          flex-direction: column;
+          gap: 5px;
+        }
+
+        &__label {
+          font-weight: 600;
+          font-size: 13px;
+          line-height: 18px;
+          color: var(--mm-espresso);
+        }
+
+        &__ing-row {
+          display: grid;
+          grid-template-columns: 589fr 204fr;
+          gap: 9px;
+        }
+
+        &__dropzone {
+          height: 197px;
+          background-color: var(--mm-sage);
+          border-radius: 13px;
+          padding: 15px;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          gap: 6px;
+          cursor: pointer;
+          transition: background-color 0.15s ease;
+
+          &:hover {
+            background-color: #d8e4d2;
+          }
+        }
+
+        &__dropzone-plus {
+          font-weight: 600;
+          font-size: 35px;
+          line-height: 44px;
+          color: var(--mm-accent);
+        }
+
+        &__dropzone-title {
+          font-weight: 600;
+          font-size: 15px;
+          line-height: 21px;
+          color: var(--mm-espresso);
+        }
+
+        &__dropzone-sub {
+          font-size: 12px;
+          line-height: 17px;
+          color: var(--mm-muted);
+        }
+
+        &__photo-preview {
+          height: 197px;
+          border-radius: 13px;
+          overflow: hidden;
+
+          img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+          }
+        }
+
+        &__photo-actions {
+          display: flex;
+          align-items: center;
+        }
+      }
+
+      .mm-sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+      }
+
+      @media (max-width: 1024px) {
+        .mm-editor__columns {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 640px) {
+        .mm-editor__ing-row {
+          grid-template-columns: 1fr;
+        }
+      }
+    

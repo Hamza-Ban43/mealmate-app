@@ -1,0 +1,109 @@
+
+    <div class="mm-planner mm-container">
+      <div class="mm-planner__head">
+        <div class="mm-planner__titles">
+          <p class="mm-eyebrow">THE WEEK AHEAD</p>
+          <h1 class="mm-page-title">Meal planner</h1>
+          <p class="mm-lead">Plan meals for the week and turn them into one grocery list.</p>
+        </div>
+        <a routerLink="/shopping-list" class="mm-btn mm-btn--primary">
+          View shopping list →
+        </a>
+      </div>
+
+      
+      <div class="mm-planner__week-bar">
+        <div class="mm-planner__week-info">
+          <span class="mm-planner__month">{{ planner.days[0].date | date: 'MMMM y' }}</span>
+          <span class="mm-planner__range">{{ planner.days[0].date | date: 'MMM d' }} – {{ planner.days[6].date | date: 'MMM d' }}</span>
+        </div>
+        <button
+          type="button"
+          class="mm-btn mm-btn--sage"
+          (click)="openSlotModal('mon', 'Monday', 'Dinner')"
+        >
+          ＋ Plan Monday dinner
+        </button>
+      </div>
+
+      
+      <div class="mm-planner__calendar-card">
+        <div class="mm-planner__grid">
+          
+          <div class="mm-planner__row">
+            <div class="mm-planner__corner-cell">MEAL</div>
+            @for (day of planner.days; track day.key) {
+              <div
+                class="mm-planner__day-cell"
+                [class.mm-planner__day-cell--active]="day.isHighlighted"
+              >
+                <span class="mm-planner__day-code">{{ day.dayCode }}</span>
+                <span class="mm-planner__day-date">{{ day.dateLabel }}</span>
+              </div>
+            }
+          </div>
+
+          
+          @for (row of mealRows; track row.mealType) {
+            <div class="mm-planner__row">
+              <div class="mm-planner__meal-label">
+                <span class="mm-planner__meal-name">{{ row.mealType }}</span>
+                <span class="mm-planner__meal-sub">{{ row.subLabel }}</span>
+              </div>
+
+              @for (day of planner.days; track day.key) {
+                @if (planner.getSlotRecipe(day.key, row.mealType); as recipe) {
+                  <div class="mm-planner__slot-wrap">
+                    <button
+                      type="button"
+                      class="mm-planner__slot mm-planner__slot--filled"
+                      (click)="onFilledSlotClick(recipe, day, row.mealType)"
+                    >
+                      <img [src]="recipe.image" [alt]="recipe.title" />
+                      <span>{{ recipe.shortTitle || recipe.title }}</span>
+                    </button>
+                    <button
+                      type="button"
+                      class="mm-planner__slot-remove"
+                      [attr.aria-label]="'Remove ' + recipe.title + ' from ' + day.fullName"
+                      (click)="planner.assignMeal(day.key, row.mealType, null)"
+                    >
+                      ×
+                    </button>
+                  </div>
+                } @else if (day.key === 'mon' && row.mealType === 'Dinner') {
+                  <button
+                    type="button"
+                    class="mm-planner__slot mm-planner__slot--cta"
+                    (click)="openSlotModal(day.key, day.fullName, row.mealType)"
+                  >
+                    <span class="mm-planner__slot-add">＋ Add meal</span>
+                    <span class="mm-planner__slot-hint">Dinner · Monday</span>
+                  </button>
+                } @else {
+                  <button
+                    type="button"
+                    class="mm-planner__slot mm-planner__slot--empty"
+                    (click)="openSlotModal(day.key, day.fullName, row.mealType)"
+                  >
+                    <span>No meal</span>
+                  </button>
+                }
+              }
+            </div>
+          }
+        </div>
+      </div>
+
+      
+      <div class="mm-planner__bottom-cta">
+        <div>
+          <h2>One list for the whole week</h2>
+          <p>Ingredients from planned meals are grouped by aisle.</p>
+        </div>
+        <a routerLink="/shopping-list" class="mm-btn mm-btn--dark">
+          Generate shopping list →
+        </a>
+      </div>
+    </div>
+  

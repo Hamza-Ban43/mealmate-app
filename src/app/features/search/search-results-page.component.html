@@ -1,0 +1,79 @@
+
+    <div class="mm-search mm-container">
+      <div class="mm-search__head">
+        <p class="mm-eyebrow">DISCOVER SOMETHING DELICIOUS</p>
+        <h1 class="mm-page-title">Explore recipes</h1>
+        <p class="mm-lead">Find your next favorite by meal, time, or what’s in the fridge.</p>
+      </div>
+
+      
+      <form class="mm-search__bar" (ngSubmit)="applySearch()">
+        <label for="explore-search-input" class="mm-search__bar-field">
+          <img src="assets/icons/icon-search.svg" alt="" width="22" height="22" />
+          <input
+            id="explore-search-input"
+            type="text"
+            [(ngModel)]="queryInput"
+            name="queryInput"
+            placeholder="Try “avocado” or “pasta”..."
+          />
+        </label>
+        <button type="submit" class="mm-btn mm-btn--primary mm-search__bar-btn">
+          Search
+        </button>
+      </form>
+
+      
+      <div class="mm-search__layout">
+        <aside class="mm-search__filters">
+          <h2 class="mm-search__filters-title">Filters</h2>
+
+          <mat-form-field appearance="outline" subscriptSizing="dynamic"><mat-label>Category</mat-label><mat-select [value]="category()" (selectionChange)="category.set($event.value)">@for (o of ['All categories', 'Breakfast', 'Lunch', 'Dinner', 'Desserts', 'Healthy', 'Vegetarian']; track o) { <mat-option [value]="o">{{ o }}</mat-option> }</mat-select></mat-form-field>
+<mat-form-field appearance="outline" subscriptSizing="dynamic"><mat-label>Cuisine</mat-label><mat-select [value]="cuisine()" (selectionChange)="cuisine.set($event.value)">@for (o of cuisines; track o) { <mat-option [value]="o">{{ o }}</mat-option> }</mat-select></mat-form-field>
+<mat-form-field appearance="outline" subscriptSizing="dynamic"><mat-label>Cooking time</mat-label><mat-select [value]="time()" (selectionChange)="time.set($event.value)">@for (o of ['Any time', '30 minutes or less', 'Over 30 minutes']; track o) { <mat-option [value]="o">{{ o }}</mat-option> }</mat-select></mat-form-field>
+<mat-form-field appearance="outline" subscriptSizing="dynamic"><mat-label>Difficulty</mat-label><mat-select [value]="difficulty()" (selectionChange)="difficulty.set($event.value)">@for (o of ['Any difficulty', 'Easy', 'Medium']; track o) { <mat-option [value]="o">{{ o }}</mat-option> }</mat-select></mat-form-field>
+<mat-form-field appearance="outline" subscriptSizing="dynamic"><mat-label>Sort by</mat-label><mat-select [value]="sort()" (selectionChange)="sort.set($event.value)">@for (o of ['Recommended', 'Top rated', 'Quickest']; track o) { <mat-option [value]="o">{{ o }}</mat-option> }</mat-select></mat-form-field>
+<input class="mm-input" placeholder="Any ingredient" aria-label="Ingredient"
+            [ngModel]="ingredient() === 'Any ingredient' ? '' : ingredient()"
+            (ngModelChange)="ingredient.set($event.trim() || 'Any ingredient')" />
+          <label><input type="checkbox" [ngModel]="followingOnly()" (ngModelChange)="followingOnly.set($event)" /> From cooks I follow</label>
+
+          <button
+            type="button"
+            class="mm-btn mm-btn--cream mm-search__clear-btn"
+            (click)="clearAll()"
+          >
+            Clear filters
+          </button>
+        </aside>
+
+        <div class="mm-search__results">
+          <div class="mm-search__toolbar">
+            <p class="mm-search__count">{{ resultLabel() }}</p>
+            
+          </div>
+
+          @if (filteredRecipes().length === 0) {
+            <div class="mm-search__empty">
+              <h3>No recipes match your current filters</h3>
+              <p class="mm-lead">Try clearing one or more filters to browse all recipes.</p>
+              <button type="button" class="mm-btn mm-btn--primary" (click)="clearAll()">
+                Clear filters
+              </button>
+            </div>
+          } @else {
+            <div class="mm-search__grid">
+              @for (recipe of filteredRecipes(); track recipe.id) {
+                <mm-recipe-card
+                  [recipe]="recipe"
+                  variant="compact"
+                  [showDifficulty]="true"
+                  (cardClicked)="onRecipeClick($event)"
+                />
+              }
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  
